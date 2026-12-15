@@ -26,6 +26,7 @@
 - [4. Functional Architecture](#4-functional-architecture)
 - [5. Technical Approach, Reliability & Safety](#5-technical-approach-reliability--safety)
 - [6. MVP Service Levels & Delivery Commitments](#6-mvp-service-levels--delivery-commitments)
+- [7. Interactive Mockup](#7-interactive-mockup)
 
 ---
 
@@ -272,6 +273,22 @@ Curated offline libraries stored locally with SQLite full-text search (FTS) and 
 ### What Success Looks Like
 
 A user can download or verify their offline libraries, switch to airplane mode, describe an emergency, receive guidance grounded in local library citations, create a prioritized mission, update supplies and task progress, raise an SOS alert, and reopen the app with the mission intact.
+
+---
+
+## 7. Interactive Mockup
+
+Open [`mockups/dsi-demo.html`](mockups/dsi-demo.html) in a browser and pick a feature clip from the menu.
+
+| Key | Action |
+| :--- | :--- |
+| `Space` | Play the current clip |
+| `←` / `→` | Previous / next clip |
+| `R` | Restart the current clip |
+| `M` / `Esc` | Show or hide the clip menu |
+
+> [!TIP]
+> Link straight to a clip with `#clipN` (e.g. `dsi-demo.html#clip3`), and change playback speed with `?speed=2`.
 
 ---
 
