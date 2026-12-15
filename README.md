@@ -55,14 +55,18 @@ When people face a natural disaster, accident, travel emergency, or outdoor surv
 ### User Flow
 
 ```mermaid
-%%{init: {'theme':'base', 'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50,'wrappingWidth':220}, 'themeVariables':{'fontSize':'16px','primaryColor':'#ffffff','primaryTextColor':'#1f1f1f','primaryBorderColor':'#9e9e9e','lineColor':'#808080','secondaryColor':'#f5f5f5','tertiaryColor':'#fafafa','clusterBkg':'#f7f7f7','clusterBorder':'#c4c4c4','edgeLabelBackground':'#ffffff','titleColor':'#2b2b2b'}}}%%
+%%{init: {'theme':'base', 'flowchart':{'curve':'basis','wrappingWidth':320}, 'themeVariables':{'fontSize':'16px','background':'#0d0d0d','primaryColor':'#141414','primaryTextColor':'#f2f2f2','primaryBorderColor':'#cfcfcf','lineColor':'#e6e6e6','secondaryColor':'#1c1c1c','tertiaryColor':'#1c1c1c','clusterBkg':'#1c1c1c','clusterBorder':'#5c5c5c','edgeLabelBackground':'#0d0d0d','titleColor':'#f2f2f2','textColor':'#f2f2f2'}}}%%
 flowchart LR
-    A("1. Pre-Trip Prep<br/>Optional: download<br/>regional & domain<br/>libraries") --> B("2. Situation Input<br/>Describe incident,<br/>group & supplies")
-    B --> C("3. Local Retrieval<br/>SQLite FTS finds<br/>passages &<br/>illustrations")
-    C --> D("4. Mission Plan<br/>AI builds prioritized,<br/>cited tasks")
-    D --> E("5. Device Tools<br/>On-demand GPS<br/>& compass,<br/>with permission")
-    E --> F("6. Track & Reassess<br/>Log completed tasks<br/>& supply changes")
+    subgraph FLOW[" "]
+    A("1. Pre-Trip Prep (Optional)<br/>Download regional & domain offline libraries") --> B("2. Situation Input<br/>Describe incident, group details & supplies")
+    B --> C("3. Local Retrieval<br/>SQLite FTS searches<br/>passages & illustrations")
+    C --> D("4. Mission Plan<br/>AI generates prioritized,<br/>citation-backed tasks")
+    D --> E("5. Device Tools<br/>On-demand GPS & Compass,<br/>with user permission")
+    E --> F("6. Track & Reassess<br/>Log completed tasks<br/>& changes to supplies")
     F -. Dynamically updates plan .-> D
+    end
+
+    style FLOW fill:#0d0d0d,stroke:#0d0d0d
 ```
 
 ### How It Works
@@ -125,11 +129,19 @@ A conventional chatbot answers one question at a time. **DSI** maintains a local
 * **Low-battery mode** reduces optional activity and keeps the interface simple.
 * **Device health & power recovery** uses battery telemetry, location data, and AI to alert users and locate nearby charging points or power supplies via offline maps.
 
+### 6. One-Way SOS Alerts
+
+* **Manual trigger only:** the user raises an SOS; there is no automatic fall or inactivity detection.
+* Each alert carries the user's **profile, medical info, and GPS coordinates** to nearby users.
+* **Receives SOS alerts** raised by nearby users and shows them in the app.
+* One-way alerts only: **no two-way messaging** or chat.
+* A **lock-screen medical card** gives responders key details without unlocking the phone.
+
 <details>
 <summary><strong>📌 View Initial MVP Scope vs. Future Enhancements</strong></summary>
 
-* **Initial MVP Scope:** Text-first AI, a pre-bundled core library pack (with extensible library manifest support), local knowledge retrieval, mission tracking, inventory, GPS, and compass.
-* **Future Enhancements (Post-MVP):** Multi-pack catalog downloads, camera intelligence, offline maps, and device-to-device mesh messaging.
+* **Initial MVP Scope:** Text-first AI, a pre-bundled core library pack (with extensible library manifest support), local knowledge retrieval, mission tracking, inventory, one-way SOS alerts (send & receive), GPS, and compass.
+* **Future Enhancements (Post-MVP):** Multi-pack catalog downloads, camera intelligence, and offline maps.
 * **To Be Decided (TBD):** Voice interaction (speech input and spoken TTS guidance) is a planned feature; its delivery phase is still to be decided.
 
 </details>
@@ -139,55 +151,49 @@ A conventional chatbot answers one question at a time. **DSI** maintains a local
 ## 4. Functional Architecture
 
 ```mermaid
-%%{init: {'theme':'base', 'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50,'wrappingWidth':220}, 'themeVariables':{'fontSize':'16px','primaryColor':'#ffffff','primaryTextColor':'#1f1f1f','primaryBorderColor':'#9e9e9e','lineColor':'#808080','secondaryColor':'#f5f5f5','tertiaryColor':'#fafafa','clusterBkg':'#f7f7f7','clusterBorder':'#c4c4c4','edgeLabelBackground':'#ffffff','titleColor':'#2b2b2b'}}}%%
-flowchart TB
+%%{init: {'theme':'base', 'flowchart':{'curve':'basis','wrappingWidth':320}, 'themeVariables':{'fontSize':'16px','background':'#0d0d0d','primaryColor':'#141414','primaryTextColor':'#f2f2f2','primaryBorderColor':'#cfcfcf','lineColor':'#e6e6e6','secondaryColor':'#1c1c1c','tertiaryColor':'#1c1c1c','clusterBkg':'#1c1c1c','clusterBorder':'#5c5c5c','edgeLabelBackground':'#0d0d0d','titleColor':'#f2f2f2','textColor':'#f2f2f2'}}}%%
+flowchart LR
+    subgraph ARCH[" "]
+    direction LR
+    subgraph L3["Layer 3: Emergency SOS & Medical Profile"]
+        direction TB
+        D1("Medical Profile<br/>Blood Type / Allergies<br/>Emergency Contacts")
+        D2("Manual SOS Trigger<br/>User-Initiated Only")
+        D3("SOS Broadcast<br/>One-Way Alert<br/>Profile, Medical Info<br/>& GPS Coordinates")
+        D4("Nearby SOS Receiver<br/>Alerts Raised by<br/>Nearby Users")
+        D5("Lock Screen<br/>Medical Card")
+        D1 --> D3
+        D2 --> D3
+        D1 --> D5
+        D3 ~~~ D4
+    end
+
     subgraph L1["Layer 1: Offline Decision Kernel (On-Device AI)"]
+        direction TB
         A1("User Text Input<br/>Voice: TBD") --> A2("On-Device LLM<br/>FunctionGemma 270M<br/>Gemini Nano")
         A2 --> A3("Intent Parser<br/>Function Calling")
         A3 --> A4("Decision Engine<br/>Rule + LLM Hybrid")
-        A4 --> A5("Action Executor<br/>UI Alert<br/>TTS: TBD<br/>Mesh Send: Post-MVP")
+        A4 --> A5("Action Executor<br/>UI Alert<br/>TTS: TBD")
         A6("Offline Knowledge Base<br/>Shelters / Hospitals<br/>Routes") --> A4
-        A7("Battery &<br/>Sensor Monitor") --> A4
+        A7("Battery Monitor") --> A4
     end
 
-    subgraph L2["Layer 2: Zero-Internet Mesh Relay (Post-MVP)"]
-        B1("Nearby<br/>Connections API<br/>Bluetooth +<br/>Wi-Fi Direct")
-        B2("Multi-Hop Router<br/>Store-Carry-<br/>Forward")
-        B3("Priority Queue<br/>SOS: Epidemic<br/>Normal:<br/>Spray-and-Wait")
-        B4("AI Situation<br/>Summarizer<br/>Aggregates Nearby<br/>Messages")
-        B1 <--> B2
-        B2 --> B3
-        B3 --> B4
+    subgraph L2["Layer 2: Energy-Aware Survival Butler"]
+        direction TB
+        C1("Battery Monitor<br/>Level / Temp<br/>Drain Rate") --> C2("Survival Time<br/>Estimator<br/>Remaining Hours")
+        C2 --> C3("Energy Allocation<br/>Advisor<br/>LLM Natural-Language<br/>Output")
+        C3 --> C4("Auto Power Mode<br/>Airplane Mode<br/>Low-Power UI")
     end
 
-    subgraph L3["Layer 3: Energy-Aware Survival Butler"]
-        C1("Battery Monitor<br/>Level / Temp<br/>Drain Rate")
-        C2("Survival Time<br/>Estimator<br/>Remaining Hours")
-        C3("Energy Allocation<br/>Advisor<br/>LLM Natural<br/>Language Output")
-        C4("Auto Power Mode<br/>Airplane Mode<br/>Mesh Duty Cycle:<br/>Post-MVP")
-        C1 --> C2 --> C3 --> C4
+    L3 -- "SOS alerts" --> L1
+    L1 <-- "Energy advice" --> L2
     end
 
-    subgraph L4["Layer 4: Emergency Identity & Medical Push"]
-        D1("Pre-Stored<br/>Medical Profile<br/>Blood Type<br/>Allergies / Contacts")
-        D2("Trigger Detector<br/>Inactivity / Fall<br/>SOS Request")
-        D3("Auto Broadcast<br/>Lock Screen<br/>Mesh: Post-MVP")
-        D1 --> D2 --> D3
-    end
-
-    A4 <-.-> B4
-    A4 <--> C3
-    D2 -.-> B3
-    D3 -.-> B1
-    C4 --> A7
-
-    style L2 stroke-dasharray: 6 4
-    classDef future fill:#fafafa,stroke:#b0b0b0,color:#555555,stroke-dasharray: 4 3
-    class B1,B2,B3,B4 future
+    style ARCH fill:#0d0d0d,stroke:#0d0d0d
 ```
 
 > [!NOTE]
-> **MVP boundary:** Device-to-device mesh messaging is a **post-MVP** enhancement. The dashed layer and links, and the items labelled *Post-MVP*, show where mesh plugs in later. Every other layer works without it.
+> **SOS:** SOS alerts are one-way and raised manually by the user. An alert carries the user's profile, medical info, and GPS coordinates; the app also receives and displays SOS alerts raised by nearby users. There is no two-way messaging and no automatic fall or inactivity detection.
 >
 > **Voice (TBD):** Voice input and spoken TTS output are a planned feature whose delivery phase is still to be decided.
 
@@ -255,6 +261,7 @@ Curated offline libraries stored locally with SQLite full-text search (FTS) and 
 | **Agent control** | Maximum **3 tool-call rounds** per request; no autonomous background agent loop. |
 | **Mission persistence** | Mission and task changes are saved locally and recover after app restart. |
 | **Power use** | No continuous GPS, microphone, camera, or background inference; optional sensors are activated on demand. |
+| **SOS alerts** | Manual trigger only; each alert carries profile, medical info, and last known coordinates; received alerts surface in the UI; no background motion monitoring. |
 | **Graceful degradation** | Installed libraries, illustrations, mission state, and inventory remain accessible if AI inference fails or memory pressure occurs. |
 | **Safety** | Tool calls are validated; safety-critical content is source-grounded, reviewed before inclusion, and bound by strict refusal policies for high-risk identification/diagnosis. |
 
@@ -265,13 +272,13 @@ Curated offline libraries stored locally with SQLite full-text search (FTS) and 
 | **Day 1** | `Core` | Android foundation, FunctionGemma 270M / Gemini Nano integration, and offline inference proof on target device. |
 | **Day 2** | `Core` | Agent tool registry, library manifest schema, SQLite FTS search (with region/season tags), and source citations. |
 | **Day 3** | `Core` | Mission creation, structured plans, task tracking, and Room persistence. |
-| **Day 4** | `Core + Sensors` | Inventory and emergency profile; on-demand GPS and compass *(stretch if Day 1–3 require extra hardening)*. |
+| **Day 4** | `Core + SOS` | Inventory and emergency profile; one-way SOS alerts (send & receive); on-demand GPS and compass *(stretch if Day 1–3 require extra hardening)*. |
 | **Day 5** | `Polish` | Minimal Compose UI (including offline library browser), error/fallback handling, low-battery behavior, and memory/latency profiling. |
 | **Day 6** | `Validation` | Airplane-mode, restart, performance, and end-to-end scenario testing; prepare demonstration. |
 
 ### What Success Looks Like
 
-A user can download or verify their offline libraries, switch to airplane mode, describe an emergency, receive guidance grounded in local library citations, create a prioritized mission, update supplies and task progress, and reopen the app with the mission intact.
+A user can download or verify their offline libraries, switch to airplane mode, describe an emergency, receive guidance grounded in local library citations, create a prioritized mission, update supplies and task progress, raise an SOS alert, and reopen the app with the mission intact.
 
 ---
 
