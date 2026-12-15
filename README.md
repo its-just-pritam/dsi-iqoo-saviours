@@ -8,7 +8,7 @@
 
 ![Platform](https://img.shields.io/badge/Platform-Android--First-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![Architecture](https://img.shields.io/badge/Mode-Offline--First-0969DA?style=flat-square)
-![AI Runtime](https://img.shields.io/badge/AI-Gemma%204%20E2B%20%7C%20LiteRT--LM-8A2BE2?style=flat-square)
+![AI Runtime](https://img.shields.io/badge/AI-FunctionGemma%20270M%20%7C%20Gemini%20Nano-8A2BE2?style=flat-square)
 ![Stage](https://img.shields.io/badge/Stage-Ideation%20Submission-F59E0B?style=flat-square)
 
 </div>
@@ -23,8 +23,9 @@
 - [1. The Problem: Emergencies Don't Wait for Connectivity](#1-the-problem-emergencies-dont-wait-for-connectivity)
 - [2. The Solution: DSI](#2-the-solution-dsi)
 - [3. Core Features](#3-core-features)
-- [4. Technical Approach, Reliability & Safety](#4-technical-approach-reliability--safety)
-- [5. MVP Service Levels & Delivery Commitments](#5-mvp-service-levels--delivery-commitments)
+- [4. Functional Architecture](#4-functional-architecture)
+- [5. Technical Approach, Reliability & Safety](#5-technical-approach-reliability--safety)
+- [6. MVP Service Levels & Delivery Commitments](#6-mvp-service-levels--delivery-commitments)
 
 ---
 
@@ -51,7 +52,7 @@ When people face a natural disaster, accident, travel emergency, or outdoor surv
 
 **DSI (Disaster Survival Intelligence)** combines a local AI model, modular offline reference **libraries**, and a lightweight mission manager.
 
-### Offline-First Mission Loop
+### User Flow
 
 ```mermaid
 flowchart TD
@@ -127,18 +128,76 @@ A conventional chatbot answers one question at a time. **DSI** maintains a local
 <summary><strong>📌 View Initial MVP Scope vs. Future Enhancements</strong></summary>
 
 * **Initial MVP Scope:** Text-first AI, a pre-bundled core library pack (with extensible library manifest support), local knowledge retrieval, mission tracking, inventory, GPS, and compass.
-* **Future Enhancements (Post-MVP):** Multi-pack catalog downloads, camera intelligence, voice interaction, offline maps, and device-to-device mesh messaging.
+* **Future Enhancements (Post-MVP):** Multi-pack catalog downloads, camera intelligence, offline maps, and device-to-device mesh messaging.
+* **To Be Decided (TBD):** Voice interaction (speech input and spoken TTS guidance) is a planned feature; its delivery phase is still to be decided.
 
 </details>
 
 ---
 
-## 4. Technical Approach, Reliability & Safety
+## 4. Functional Architecture
+
+```mermaid
+flowchart TB
+    subgraph L1["Layer 1: Offline Decision Kernel (On-Device AI)"]
+        A1[User Text Input<br/>Voice: TBD†] --> A2[On-Device LLM<br/>FunctionGemma 270M / Gemini Nano]
+        A2 --> A3[Intent Parser<br/>Function Calling]
+        A3 --> A4[Decision Engine<br/>Rule + LLM Hybrid]
+        A4 --> A5[Action Executor<br/>UI Alert / TTS† / Mesh Send*]
+        A6[Offline Knowledge Base<br/>Shelters / Hospitals / Routes] --> A4
+        A7[Battery & Sensor Monitor] --> A4
+    end
+
+    subgraph L2["Layer 2: Zero-Internet Mesh Relay (Post-MVP)"]
+        B1[Nearby Connections API<br/>Bluetooth + Wi-Fi Direct]
+        B2[Multi-Hop Router<br/>Store-Carry-Forward]
+        B3[Priority Queue<br/>SOS Epidemic / Normal Spray-and-Wait]
+        B4[AI Situation Summarizer<br/>Aggregate Nearby Messages]
+        B1 <--> B2
+        B2 --> B3
+        B3 --> B4
+    end
+
+    subgraph L3["Layer 3: Energy-Aware Survival Butler"]
+        C1[Battery Monitor<br/>Level / Temp / Drain Rate]
+        C2[Survival Time Estimator<br/>Remaining Hours]
+        C3[Energy Allocation Advisor<br/>LLM Natural Language Output]
+        C4[Auto Power Mode<br/>Airplane / Mesh Duty Cycle*]
+        C1 --> C2 --> C3 --> C4
+    end
+
+    subgraph L4["Layer 4: Emergency Identity & Medical Push"]
+        D1[Pre-Stored Medical Profile<br/>Blood Type / Allergies / Contacts]
+        D2[Trigger Detector<br/>Inactivity / Fall / SOS Request]
+        D3[Auto Broadcast<br/>Lock Screen / Mesh*]
+        D1 --> D2 --> D3
+    end
+
+    A4 <-.-> B4
+    A4 <--> C3
+    D2 -.-> B3
+    D3 -.-> B1
+    C4 --> A7
+
+    style L1 fill:#1a1a2e,stroke:#e94560,color:#fff
+    style L2 fill:#16213e,stroke:#0f3460,color:#fff,stroke-dasharray: 5 5
+    style L3 fill:#1a1a2e,stroke:#e94560,color:#fff
+    style L4 fill:#16213e,stroke:#0f3460,color:#fff
+```
+
+> [!NOTE]
+> **MVP boundary:** Device-to-device mesh messaging is a **post-MVP** enhancement. The dashed layer and links, and the items marked `*`, show where mesh plugs in later. Every other layer works without it.
+>
+> **Voice (TBD):** Items marked `†` (voice input and spoken TTS output) are a planned feature whose delivery phase is still to be decided.
+
+---
+
+## 5. Technical Approach, Reliability & Safety
 
 ### Designed for Offline Operation
 
 * **Platform:** Native Android application using **Kotlin** and **Jetpack Compose**.
-* **AI Runtime:** **Gemma 4 E2B** running locally through a compatible Android inference runtime (**LiteRT-LM** is the current implementation candidate).
+* **AI Runtime:** **FunctionGemma 270M** (primary) running fully on-device for function calling, with **Gemini Nano** via Android AICore as the fallback.
 * **Agent Architecture:** A single, bounded agent combines planning with approved tool calls. Kotlin validates tool inputs, permissions, and state changes.
 * **Persistence:** **Room / SQLite** stores missions, tasks, inventory, installed library manifests, and conversation summaries on the device.
 * **Zero Backend Dependency:** Core mission, knowledge, and AI flows are designed to run locally after setup.
@@ -179,7 +238,7 @@ Curated offline libraries stored locally with SQLite full-text search (FTS) and 
 
 ---
 
-## 5. MVP Service Levels & Delivery Commitments
+## 6. MVP Service Levels & Delivery Commitments
 
 ### Measurable MVP Targets
 
@@ -202,7 +261,7 @@ Curated offline libraries stored locally with SQLite full-text search (FTS) and 
 
 | Day | Focus Area | Key Deliverables |
 | :--- | :--- | :--- |
-| **Day 1** | `Core` | Android foundation, Gemma 4 E2B / LiteRT-LM integration, and offline inference proof on target device. |
+| **Day 1** | `Core` | Android foundation, FunctionGemma 270M / Gemini Nano integration, and offline inference proof on target device. |
 | **Day 2** | `Core` | Agent tool registry, library manifest schema, SQLite FTS search (with region/season tags), and source citations. |
 | **Day 3** | `Core` | Mission creation, structured plans, task tracking, and Room persistence. |
 | **Day 4** | `Core + Sensors` | Inventory and emergency profile; on-demand GPS and compass *(stretch if Day 1–3 require extra hardening)*. |
