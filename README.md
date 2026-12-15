@@ -278,7 +278,7 @@ A user can download or verify their offline libraries, switch to airplane mode, 
 
 ## 7. Interactive Mockup
 
-Open [`mockups/dsi-demo.html`](mockups/dsi-demo.html) in a browser and pick a feature clip from the menu.
+Open the [live interactive demo](https://its-just-pritam.github.io/dsi-iqoo-saviours/) or open [`mockups/dsi-demo.html`](mockups/dsi-demo.html) in a browser and pick a feature clip from the menu.
 
 | Key | Action |
 | :--- | :--- |
