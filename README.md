@@ -119,6 +119,7 @@ A conventional chatbot answers one question at a time. **DSI** maintains a local
 
 * **GPS coordinates** and **compass heading**, on demand and subject to device capability and permissions.
 * **Low-battery mode** reduces optional activity and keeps the interface simple.
+* **Device health & power recovery** uses battery telemetry, location data, and AI to alert users and locate nearby charging points or power supplies via offline maps.
 
 <details>
 <summary><strong>📌 View Initial MVP Scope vs. Future Enhancements</strong></summary>
