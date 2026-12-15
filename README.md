@@ -23,12 +23,13 @@
 
 - [1. The Problem: Emergencies Don't Wait for Connectivity](#1-the-problem-emergencies-dont-wait-for-connectivity)
 - [2. The Solution: DSI](#2-the-solution-dsi)
-- [3. Core Modules & Scope](#3-core-modules--scope)
-- [4. Architecture](#4-architecture)
-- [5. Safety & Trust](#5-safety--trust)
-- [6. MVP Service Levels & Delivery Plan](#6-mvp-service-levels--delivery-plan)
-- [7. iQOO Builders Cup Alignment](#7-iqoo-builders-cup-alignment)
-- [8. Design Convictions](#8-design-convictions)
+- [3. User Flow](#3-user-flow)
+- [4. Core Modules & Scope](#4-core-modules--scope)
+- [5. Functional Architecture](#5-functional-architecture)
+- [6. Safety & Trust](#6-safety--trust)
+- [7. MVP Service Levels & Delivery Plan](#7-mvp-service-levels--delivery-plan)
+- [8. iQOO Builders Cup Alignment](#8-iqoo-builders-cup-alignment)
+- [9. Design Convictions](#9-design-convictions)
 
 ---
 
@@ -61,27 +62,8 @@ Natural disasters, internet shutdowns, trail accidents and travel emergencies ca
 - **nearby phone-to-phone messaging**
 - an **energy budget advisor**
 
-### Offline-First Mission Loop
-
-```mermaid
-flowchart TD
-    A["1. Setup (once, before the trip)<br/>Install app, verify bundled library & facility pack, fill profile"] --> B["2. Situation Input<br/>Describe incident, group details & supplies"]
-    B --> C["3. Rules + Local Retrieval<br/>Safety pre-checks, SQLite FTS over passages, nearest facilities"]
-    C --> D["4. Mission Plan<br/>Prioritized, citation-backed tasks from vetted templates"]
-    D --> F["5. Track & Reassess<br/>Log completed tasks, supply & battery changes"]
-    F -->|Facts changed: re-retrieve and re-plan| C
-    D -.->|Only when needed, with permission| E["Device Tools<br/>GPS, compass, bearing to facility, mesh SOS"]
-    E -.-> D
-```
-
-### How It Works
-
-1. **Prepare once.** Install DSI, check that the bundled library and facility pack is present, and fill in your emergency profile. After this, no network is needed, including on first use.
-2. **Describe the situation.** Say what happened, who is with you and what you have.
-3. **Check safety, then retrieve.** The rule layer catches hard constraints first (low battery, high-risk questions). Then DSI searches the installed libraries and facility data on the phone.
-4. **Create a mission.** The AI fills a vetted task template with your details. Every step cites a library entry or facility record.
-5. **Track and reassess.** When tasks are completed or circumstances change, DSI searches again and *proposes* a revised plan. You confirm it.
-6. **Use device tools only when needed.** GPS, compass bearing to the nearest shelter and mesh SOS each run on demand, with your permission.
+> [!TIP]
+> DSI is described from two angles. The **[User Flow](#3-user-flow)** shows the journey a person takes through the app. The **[Functional Architecture](#5-functional-architecture)** shows the modules, data and platform components that carry out that journey.
 
 ### Primary Scenario: Trail Emergency Walkthrough
 
@@ -104,7 +86,34 @@ A conventional chatbot answers one question at a time. Mesh apps only *transmit*
 
 ---
 
-## 3. Core Modules & Scope
+## 3. User Flow
+
+The journey a person takes through DSI, from preparation to an ongoing mission.
+
+### Offline-First Mission Loop
+
+```mermaid
+flowchart TD
+    A["1. Pre-Trip Prep (Optional)<br/>Download regional & domain offline libraries"] --> B["2. Situation Input<br/>Describe incident, group details & supplies"]
+    B --> C["3. Local Retrieval<br/>SQLite FTS searches passages & illustrations"]
+    C --> D["4. Mission Plan<br/>AI generates prioritized, citation-backed tasks"]
+    D --> E["5. Device Tools<br/>On-demand GPS & Compass with permission"]
+    E --> F["6. Track & Reassess<br/>Log completed tasks & supply changes"]
+    F -->|Dynamically updates plan| D
+```
+
+### How It Works
+
+1. **Prepare before you go (optional)** — Download domain- and region-specific survival **libraries** (e.g., *First Aid*, *Shelter*, *Water & Signaling*, *Regional Flora & Hazards*) indexed by location and season.
+2. **Understand the situation** — The user describes what happened, who is with them, and what resources they have.
+3. **Retrieve trusted guidance** — The app searches installed local libraries for relevant passages, illustrations, and source references.
+4. **Create a mission** — The AI proposes prioritized, actionable tasks grounded in installed library citations.
+5. **Use device capabilities when needed** — For example, retrieve GPS coordinates or a compass heading with user permission.
+6. **Track and reassess** — Completed tasks and changed circumstances update the mission; the app can propose a revised plan.
+
+---
+
+## 4. Core Modules & Scope
 
 | # | Module | What it does | Problem layer solved |
 | :--- | :--- | :--- | :--- |
@@ -128,9 +137,11 @@ A conventional chatbot answers one question at a time. Mesh apps only *transmit*
 
 ---
 
-## 4. Architecture
+## 5. Functional Architecture
 
-### 4.1 Model Tiers & the Rule Safety Layer
+How DSI is built: the modules, data and Android components behind the [User Flow](#3-user-flow). This architecture comes from the iQOO Builders Cup planning session (Decision Kernel, Mesh Relay, Energy Butler, Emergency ID), combined with the Mission & Inventory module from the original design.
+
+### 5.1 Model Tiers & the Rule Safety Layer
 
 | Tier | Runs on | What it does |
 | :--- | :--- | :--- |
@@ -140,7 +151,7 @@ A conventional chatbot answers one question at a time. Mesh apps only *transmit*
 
 Each request goes through: **pre-rules → model (at most 3 tool-call rounds) → post-validator → execute.** The validator rejects any facility ID, library citation or task state change that does not exist in local data, and falls back to the next valid candidate or to a Tier 0 template.
 
-### 4.2 Component Diagram
+### 5.2 Component Diagram
 
 ```mermaid
 flowchart TB
@@ -197,7 +208,7 @@ flowchart TB
     T6 --> K2
 ```
 
-### 4.3 Module Decisions
+### 5.3 Module Decisions
 
 | Module | Technical choice | Why |
 | :--- | :--- | :--- |
@@ -209,7 +220,7 @@ flowchart TB
 | Emergency ID | Keystore-encrypted profile; public-visibility notification and a `showWhenLocked` card | Minimal disclosure; readable by a bystander without unlocking the phone. |
 | Navigation | Haversine distance plus initial bearing, adjusted for magnetic declination (`GeomagneticField`); sunset time computed on the phone | Gives "walk 2.1 km NE" without map tiles. |
 
-### 4.4 Data Model
+### 5.4 Data Model
 
 <details>
 <summary><strong>📐 View entity diagram</strong></summary>
@@ -286,7 +297,7 @@ The emergency profile (blood type, allergies, conditions, contacts) is kept outs
 
 </details>
 
-### 4.5 Knowledge Schemas
+### 5.5 Knowledge Schemas
 
 <details>
 <summary><strong>📚 View library & facility pack schemas</strong></summary>
@@ -340,7 +351,7 @@ Both pack types are listed in one library manifest. The app shows each pack's `l
 
 </details>
 
-### 4.6 Tool Registry
+### 5.6 Tool Registry
 
 | Tool | Purpose | Guard |
 | :--- | :--- | :--- |
@@ -354,7 +365,7 @@ Both pack types are listed in one library manifest. The app shows each pack's `l
 | `send_mesh_message(type, payload)` | Sends an SOS or status message | Typed messages only; the user confirms each send |
 | `show_emergency_card()` | Shows the lock-screen card | Only fields the user has opted to share |
 
-### 4.7 Mesh Message Format
+### 5.7 Mesh Message Format
 
 <details>
 <summary><strong>📡 View message format</strong></summary>
@@ -378,7 +389,7 @@ Single-hop in the MVP. `msg_id` deduplication, `ttl` and `hop_count` are already
 
 </details>
 
-### 4.8 Energy Estimator
+### 5.8 Energy Estimator
 
 ```
 drain_rate(mode)    = observed %/min (moving average), seeded by a per-mode profile measured on-device
@@ -395,7 +406,7 @@ Escalation levels:
 
 The user can override any of these.
 
-### 4.9 Android Permissions & Feasibility Notes
+### 5.9 Android Permissions & Feasibility Notes
 
 - **Permissions:**
   - `ACCESS_FINE_LOCATION`
@@ -410,7 +421,7 @@ The user can override any of these.
 - **Multi-hop:** Nearby Connections is single-hop. Relaying must be built in the app (stretch). Signal-strength-based "walk toward people" guidance is not in scope.
 - **Continuous sensors:** no always-on GPS, microphone, camera, accelerometer or background inference. This is why automatic fall detection is post-MVP.
 
-### 4.10 Decision Records
+### 5.10 Decision Records
 
 <details>
 <summary><strong>🧭 Why these trade-offs</strong></summary>
@@ -425,7 +436,7 @@ The user can override any of these.
 
 ---
 
-## 5. Safety & Trust
+## 6. Safety & Trust
 
 > [!CAUTION]
 > **Strict Foraging & Medical Boundaries:** Even when a regional flora/fungi library is installed, DSI will **never** confirm wild mushrooms or unknown plants as safe to eat, and will **never** claim reliable medical diagnosis or medication advice. Instead, it surfaces reviewed hazard warnings (such as toxic lookalike risks), displays reference illustrations, and pivots the mission toward hydration, energy conservation, shelter, and signaling.
@@ -440,7 +451,7 @@ The user can override any of these.
 
 ---
 
-## 6. MVP Service Levels & Delivery Plan
+## 7. MVP Service Levels & Delivery Plan
 
 ### Measurable MVP Targets
 
@@ -490,7 +501,7 @@ A user verifies their offline packs and switches to airplane mode. They describe
 
 ---
 
-## 7. iQOO Builders Cup Alignment
+## 8. iQOO Builders Cup Alignment
 
 > *The scoring weights below are from our reading of the competition brief and will be checked against the official rules.*
 
@@ -557,7 +568,7 @@ sequenceDiagram
 
 ---
 
-## 8. Design Convictions
+## 9. Design Convictions
 
 Both of our independent planning tracks reached these principles:
 
