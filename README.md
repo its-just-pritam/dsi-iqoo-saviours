@@ -55,13 +55,14 @@ When people face a natural disaster, accident, travel emergency, or outdoor surv
 ### User Flow
 
 ```mermaid
-flowchart TD
-    A["1. Pre-Trip Prep (Optional)<br/>Download regional & domain offline libraries"] --> B["2. Situation Input<br/>Describe incident, group details & supplies"]
-    B --> C["3. Local Retrieval<br/>SQLite FTS searches passages & illustrations"]
-    C --> D["4. Mission Plan<br/>AI generates prioritized, citation-backed tasks"]
-    D --> E["5. Device Tools<br/>On-demand GPS & Compass with permission"]
-    E --> F["6. Track & Reassess<br/>Log completed tasks & supply changes"]
-    F -->|Dynamically updates plan| D
+%%{init: {'theme':'base', 'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50,'wrappingWidth':220}, 'themeVariables':{'fontSize':'16px','primaryColor':'#ffffff','primaryTextColor':'#1f1f1f','primaryBorderColor':'#9e9e9e','lineColor':'#808080','secondaryColor':'#f5f5f5','tertiaryColor':'#fafafa','clusterBkg':'#f7f7f7','clusterBorder':'#c4c4c4','edgeLabelBackground':'#ffffff','titleColor':'#2b2b2b'}}}%%
+flowchart LR
+    A("1. Pre-Trip Prep<br/>Optional: download<br/>regional & domain<br/>libraries") --> B("2. Situation Input<br/>Describe incident,<br/>group & supplies")
+    B --> C("3. Local Retrieval<br/>SQLite FTS finds<br/>passages &<br/>illustrations")
+    C --> D("4. Mission Plan<br/>AI builds prioritized,<br/>cited tasks")
+    D --> E("5. Device Tools<br/>On-demand GPS<br/>& compass,<br/>with permission")
+    E --> F("6. Track & Reassess<br/>Log completed tasks<br/>& supply changes")
+    F -. Dynamically updates plan .-> D
 ```
 
 ### How It Works
@@ -138,38 +139,39 @@ A conventional chatbot answers one question at a time. **DSI** maintains a local
 ## 4. Functional Architecture
 
 ```mermaid
+%%{init: {'theme':'base', 'flowchart':{'curve':'basis','nodeSpacing':40,'rankSpacing':50,'wrappingWidth':220}, 'themeVariables':{'fontSize':'16px','primaryColor':'#ffffff','primaryTextColor':'#1f1f1f','primaryBorderColor':'#9e9e9e','lineColor':'#808080','secondaryColor':'#f5f5f5','tertiaryColor':'#fafafa','clusterBkg':'#f7f7f7','clusterBorder':'#c4c4c4','edgeLabelBackground':'#ffffff','titleColor':'#2b2b2b'}}}%%
 flowchart TB
     subgraph L1["Layer 1: Offline Decision Kernel (On-Device AI)"]
-        A1[User Text Input<br/>Voice: TBD†] --> A2[On-Device LLM<br/>FunctionGemma 270M / Gemini Nano]
-        A2 --> A3[Intent Parser<br/>Function Calling]
-        A3 --> A4[Decision Engine<br/>Rule + LLM Hybrid]
-        A4 --> A5[Action Executor<br/>UI Alert / TTS† / Mesh Send*]
-        A6[Offline Knowledge Base<br/>Shelters / Hospitals / Routes] --> A4
-        A7[Battery & Sensor Monitor] --> A4
+        A1("User Text Input<br/>Voice: TBD") --> A2("On-Device LLM<br/>FunctionGemma 270M<br/>Gemini Nano")
+        A2 --> A3("Intent Parser<br/>Function Calling")
+        A3 --> A4("Decision Engine<br/>Rule + LLM Hybrid")
+        A4 --> A5("Action Executor<br/>UI Alert<br/>TTS: TBD<br/>Mesh Send: Post-MVP")
+        A6("Offline Knowledge Base<br/>Shelters / Hospitals<br/>Routes") --> A4
+        A7("Battery &<br/>Sensor Monitor") --> A4
     end
 
     subgraph L2["Layer 2: Zero-Internet Mesh Relay (Post-MVP)"]
-        B1[Nearby Connections API<br/>Bluetooth + Wi-Fi Direct]
-        B2[Multi-Hop Router<br/>Store-Carry-Forward]
-        B3[Priority Queue<br/>SOS Epidemic / Normal Spray-and-Wait]
-        B4[AI Situation Summarizer<br/>Aggregate Nearby Messages]
+        B1("Nearby<br/>Connections API<br/>Bluetooth +<br/>Wi-Fi Direct")
+        B2("Multi-Hop Router<br/>Store-Carry-<br/>Forward")
+        B3("Priority Queue<br/>SOS: Epidemic<br/>Normal:<br/>Spray-and-Wait")
+        B4("AI Situation<br/>Summarizer<br/>Aggregates Nearby<br/>Messages")
         B1 <--> B2
         B2 --> B3
         B3 --> B4
     end
 
     subgraph L3["Layer 3: Energy-Aware Survival Butler"]
-        C1[Battery Monitor<br/>Level / Temp / Drain Rate]
-        C2[Survival Time Estimator<br/>Remaining Hours]
-        C3[Energy Allocation Advisor<br/>LLM Natural Language Output]
-        C4[Auto Power Mode<br/>Airplane / Mesh Duty Cycle*]
+        C1("Battery Monitor<br/>Level / Temp<br/>Drain Rate")
+        C2("Survival Time<br/>Estimator<br/>Remaining Hours")
+        C3("Energy Allocation<br/>Advisor<br/>LLM Natural<br/>Language Output")
+        C4("Auto Power Mode<br/>Airplane Mode<br/>Mesh Duty Cycle:<br/>Post-MVP")
         C1 --> C2 --> C3 --> C4
     end
 
     subgraph L4["Layer 4: Emergency Identity & Medical Push"]
-        D1[Pre-Stored Medical Profile<br/>Blood Type / Allergies / Contacts]
-        D2[Trigger Detector<br/>Inactivity / Fall / SOS Request]
-        D3[Auto Broadcast<br/>Lock Screen / Mesh*]
+        D1("Pre-Stored<br/>Medical Profile<br/>Blood Type<br/>Allergies / Contacts")
+        D2("Trigger Detector<br/>Inactivity / Fall<br/>SOS Request")
+        D3("Auto Broadcast<br/>Lock Screen<br/>Mesh: Post-MVP")
         D1 --> D2 --> D3
     end
 
@@ -179,16 +181,15 @@ flowchart TB
     D3 -.-> B1
     C4 --> A7
 
-    style L1 fill:#1a1a2e,stroke:#e94560,color:#fff
-    style L2 fill:#16213e,stroke:#0f3460,color:#fff,stroke-dasharray: 5 5
-    style L3 fill:#1a1a2e,stroke:#e94560,color:#fff
-    style L4 fill:#16213e,stroke:#0f3460,color:#fff
+    style L2 stroke-dasharray: 6 4
+    classDef future fill:#fafafa,stroke:#b0b0b0,color:#555555,stroke-dasharray: 4 3
+    class B1,B2,B3,B4 future
 ```
 
 > [!NOTE]
-> **MVP boundary:** Device-to-device mesh messaging is a **post-MVP** enhancement. The dashed layer and links, and the items marked `*`, show where mesh plugs in later. Every other layer works without it.
+> **MVP boundary:** Device-to-device mesh messaging is a **post-MVP** enhancement. The dashed layer and links, and the items labelled *Post-MVP*, show where mesh plugs in later. Every other layer works without it.
 >
-> **Voice (TBD):** Items marked `†` (voice input and spoken TTS output) are a planned feature whose delivery phase is still to be decided.
+> **Voice (TBD):** Voice input and spoken TTS output are a planned feature whose delivery phase is still to be decided.
 
 ---
 
