@@ -42,7 +42,7 @@ When people face a natural disaster, accident, travel emergency, or outdoor surv
 | **Battery is a limited resource** | An emergency app must avoid unnecessary background activity and power-hungry features. |
 
 > [!TIP]
-> **The Opportunity:** Build one dependable, offline-first companion that turns trusted survival information and a person's current situation into a clear set of next actions.
+> **The Opportunity:** Build one dependable, phone-first offline companion that turns trusted survival information and a person's current situation into a clear set of next actions.
 
 ---
 
@@ -131,16 +131,15 @@ A conventional chatbot answers one question at a time. **DSI** maintains a local
 
 ### 6. One-Way SOS Alerts
 
-* **Manual trigger only:** the user raises an SOS; there is no automatic fall or inactivity detection.
+* **Manual trigger only:** the user raises an SOS.
 * Each alert carries the user's **profile, medical info, and GPS coordinates** to nearby users.
 * **Receives SOS alerts** raised by nearby users and shows them in the app.
 * One-way alerts only: **no two-way messaging** or chat.
-* A **lock-screen medical card** gives responders key details without unlocking the phone.
 
 <details>
 <summary><strong>📌 View Initial MVP Scope vs. Future Enhancements</strong></summary>
 
-* **Initial MVP Scope:** Text-first AI, a pre-bundled core library pack (with extensible library manifest support), local knowledge retrieval, mission tracking, inventory, one-way SOS alerts (send & receive), GPS, and compass.
+* **Initial MVP Scope:** Text-first AI, a pre-bundled core library pack (with extensible library manifest support), local knowledge retrieval, mission tracking, inventory, one-way SOS alerts (send & receive), GPS, and compass. A **lock-screen medical card** gives responders key details without unlocking the phone.
 * **Future Enhancements (Post-MVP):** Multi-pack catalog downloads, camera intelligence, and offline maps.
 * **To Be Decided (TBD):** Voice interaction (speech input and spoken TTS guidance) is a planned feature; its delivery phase is still to be decided.
 
@@ -191,12 +190,6 @@ flowchart LR
 
     style ARCH fill:#0d0d0d,stroke:#0d0d0d
 ```
-
-> [!NOTE]
-> **SOS:** SOS alerts are one-way and raised manually by the user. An alert carries the user's profile, medical info, and GPS coordinates; the app also receives and displays SOS alerts raised by nearby users. There is no two-way messaging and no automatic fall or inactivity detection.
->
-> **Voice (TBD):** Voice input and spoken TTS output are a planned feature whose delivery phase is still to be decided.
-
 ---
 
 ## 5. Technical Approach, Reliability & Safety
@@ -261,7 +254,7 @@ Curated offline libraries stored locally with SQLite full-text search (FTS) and 
 | **Agent control** | Maximum **3 tool-call rounds** per request; no autonomous background agent loop. |
 | **Mission persistence** | Mission and task changes are saved locally and recover after app restart. |
 | **Power use** | No continuous GPS, microphone, camera, or background inference; optional sensors are activated on demand. |
-| **SOS alerts** | Manual trigger only; each alert carries profile, medical info, and last known coordinates; received alerts surface in the UI; no background motion monitoring. |
+| **SOS alerts** | Manual trigger only; each alert carries profile, medical info, and last known coordinates; received alerts surface in the UI. |
 | **Graceful degradation** | Installed libraries, illustrations, mission state, and inventory remain accessible if AI inference fails or memory pressure occurs. |
 | **Safety** | Tool calls are validated; safety-critical content is source-grounded, reviewed before inclusion, and bound by strict refusal policies for high-risk identification/diagnosis. |
 
