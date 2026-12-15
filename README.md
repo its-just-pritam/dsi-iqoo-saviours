@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🧭 DSI — Disaster Survival Intelligence
+![Logo](1797338733725.png)
+
+# DSI — Disaster Survival Intelligence
 
 ### *Your AI survival companion — works when the network doesn't*
 
